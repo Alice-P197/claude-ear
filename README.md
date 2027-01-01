@@ -79,11 +79,25 @@ python ear.py status                                         # 看状态
 
 ## 隐私与数据
 
+- **使用前请明确授权**：启动常驻耳朵、截屏、摄像头或系统回环录音前，应获得设备主人和空间内在场人员的知情同意。麦克风、摄像头和屏幕可能包含密码、聊天、文档、联系人或其他敏感内容。
 - **留在本机**：录音片段 `runtime/clips/`（只留最近 80 段）、转写 `runtime/heard.jsonl`、声纹 `data/voiceprints.json`（512 维向量，不含原始音频）、截屏/摄像头帧 `runtime/*.png|jpg`。
 - **会联网的只有两处**：
   - 朗读 `edge-tts`：把要念的**文字**发给微软语音服务（不想要就别用 `say`，或改成系统 SAPI）。
   - 认歌 `music` / `identify`：Shazam 只收音频指纹（只在调用时发送）。
 - `clear` 一键清空录音与转写；`off` 关耳朵；声纹文件已在 `.gitignore` 里，不要提交。
+- 卸载时删除整个克隆目录，以及由第三方下载产生的 `vendor/` 和 `data/`；详见 [SECURITY.md](SECURITY.md)。
+
+## 安装与供应链安全
+
+Python 依赖版本固定在 `requirements.txt`。安装时建议使用独立虚拟环境：
+
+```powershell
+py -3.11 -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+项目会从 GitHub Release 下载约 200 MB 的 Windows vendor 包。安装脚本会校验该资产的 SHA-256 摘要；摘要不匹配时不会解压，并会回退到独立的 npm/模型下载流程。升级依赖或模型时，应同步审查并更新对应摘要。
 
 ## 目录结构
 
