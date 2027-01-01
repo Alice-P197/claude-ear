@@ -2,7 +2,7 @@
 
 给 Claude 等 AI 装上的**耳朵、嘴和眼睛**：常驻听写（本地 SenseVoice）+ 声纹只认用户（3D-Speaker，自动排除自己的朗读声）+ 朗读（edge-tts）+ 截屏/摄像头 + 听歌识曲（Shazam / 系统媒体会话 / librosa）。
 带一个 **MCP 服务**（`ear_mcp.py`）和一条命令（`ear.py` / `claude-ear`），任何认 MCP 或能跑命令的客户端都能「打个电话，一边通话一边干活」：对话连续、不丢话，新话进队列，用户说停才停。
-
+  ![claude-ear 在 Claude Desktop 的插件页](docs/claude-desktop-plugin.png)
 ## 能做什么
 
 - **听写** `listen`：麦克风常开，VAD 切句，本地 SenseVoice 转写；`--owner-only` 时先用声纹筛：只认登记过的用户声纹，其他声音（包括自己的 TTS 回声、电视）直接跳过。
@@ -66,7 +66,7 @@ python ear.py status                                         # 看状态
   ```json
   { "mcpServers": { "claude-ear": { "command": "python", "args": ["C:/path/to/claude-ear/ear_mcp.py"] } } }
   ```
-  ![claude-ear 在 Claude Desktop 的插件页](docs/claude-desktop-plugin.png)
+
 - **Codex**（`~/.codex/config.toml`）：
   ```toml
   [mcp_servers.claude-ear]
