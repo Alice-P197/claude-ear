@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """claude-ear MCP 服务（stdio，最小实现，零第三方依赖）
 让任何认 MCP 的客户端（Claude Desktop / Claude Code / Codex / DSH / Antigravity…）都能「打个电话」：
-ear_on → ear_wait（等主人说话，返回新话文字）→ 自己回话 → ear_say（朗读）→ 再 ear_wait。
+ear_on → ear_wait（等用户说话，返回新话文字）→ 自己回话 → ear_say（朗读）→ 再 ear_wait。
 stdout 只走 JSON-RPC（一行一条），日志走 stderr。
 """
 import sys, os, json, subprocess
@@ -15,13 +15,13 @@ sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 sys.stderr.reconfigure(encoding="utf-8", line_buffering=True)
 
 TOOLS = [
-    {"name": "ear_on", "description": "打开常驻耳朵（后台进程，只认主人声纹；自动排除 TTS 回声）。已在跑会返回 ALREADY_RUNNING。",
+    {"name": "ear_on", "description": "打开常驻耳朵（后台进程，只认用户声纹；自动排除 TTS 回声）。已在跑会返回 ALREADY_RUNNING。",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "ear_off", "description": "挂断：关闭常驻耳朵。",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "ear_status", "description": "查看耳朵状态（是否在跑、pid、心跳、已听条数、未读条数）。",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "ear_wait", "description": "等主人说新的话（阻塞）。有新话时返回 NEW_SPEECH: 时间 | 文字，并把已读指针前移。适合放后台等；拿到就回话，然后用 ear_say 朗读，再继续 ear_wait。",
+    {"name": "ear_wait", "description": "等用户说新的话（阻塞）。有新话时返回 NEW_SPEECH: 时间 | 文字，并把已读指针前移。适合放后台等；拿到就回话，然后用 ear_say 朗读，再继续 ear_wait。",
      "inputSchema": {"type": "object", "properties": {"seconds": {"type": "number", "description": "超时秒数，默认 900；0 表示一直等"}, "grace": {"type": "number", "description": "收尾等待秒数（合并连着说的几句），默认 2.2"}}}},
     {"name": "ear_say", "description": "用声音把文字说出来（edge-tts 中文女声晓晓；说前不响、说完响一声提示音）。bg=true 时后台朗读立即返回。",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "bg": {"type": "boolean"}}, "required": ["text"]}},

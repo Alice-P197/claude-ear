@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""克劳德的耳朵 claude-ear
+"""claude-ear
 - listen  麦克风听写：VAD 切句 -> 本地 SenseVoice 转写 -> runtime/heard.jsonl；不像人话的响动交给音乐识别
 - music   听一段声音（默认系统回环 loopback，可 --source mic）并识别：Shazam 指纹 + 系统正在播放（SMTC）+ librosa 特征
 - identify <文件>  给已有的音频文件做同样的识别
@@ -289,7 +289,7 @@ def cmd_listen(args):
         write_wav(fn, x)
         res = asr.transcribe(str(fn), owner_only=args.owner_only)
         if args.owner_only and res.get("owner") is False:
-            return  # 只认殿下：自己的朗读声/电视/别人都被挡掉
+            return  # 只认用户声纹：自己的朗读声/电视/别人都被挡掉
         text = clean_text(res.get("text", ""))
         if text and has_word(text):
             heard_n += 1
@@ -693,7 +693,7 @@ def cmd_wait(args):
 
 
 def _make_cue(kind):
-    """清脆提示音：heard=听到殿下的话（上行两音，叮-铃）；done=回话说完（下行两音，铃-咚）。"""
+    """清脆提示音：heard=听到用户说话（上行两音，叮-铃）；done=回话说完（下行两音，铃-咚）。"""
     p = RUNTIME / f"cue_{kind}.wav"
     if p.exists():
         return p
@@ -797,7 +797,7 @@ def cmd_say(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="克劳德的耳朵 / 嘴 / 眼睛（claude-ear）")
+    ap = argparse.ArgumentParser(description="claude-ear：耳朵 / 嘴 / 眼睛")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("listen"); p.add_argument("--seconds", type=float, default=0); p.add_argument("--device", type=int, default=None); p.add_argument("--no-music", action="store_true"); p.add_argument("--owner-only", action="store_true")
     p = sub.add_parser("music"); p.add_argument("--seconds", type=float, default=8); p.add_argument("--source", choices=["loopback", "mic"], default="loopback"); p.add_argument("--device", type=int, default=None)

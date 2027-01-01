@@ -1,5 +1,5 @@
 // claude-ear worker: stdin JSON lines {wav} -> stdout JSON lines {ok,text,sim,owner,ms}
-// SenseVoice 转写 + 3D-Speaker 声纹比对（殿下 vs 别人的声音/合成音）
+// SenseVoice 转写 + 3D-Speaker 声纹比对（用户 vs 别人的声音/合成音）
 const path = require('path');
 const fs = require('fs');
 const readline = require('readline');
@@ -17,7 +17,7 @@ const rec = new sherpa.OfflineRecognizer({
     debug: 0,
   },
 });
-// 声纹库（殿下）
+// 声纹库（用户）
 let VP = { threshold: 0.45, speakers: [] };
 try {
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'voiceprints.json'), 'utf8'));

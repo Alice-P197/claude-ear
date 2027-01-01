@@ -1,14 +1,14 @@
 # claude-ear
 
-给 Claude 等 AI 装上的**耳朵、嘴和眼睛**：常驻听写（本地 SenseVoice）+ 声纹只认主人（3D-Speaker，自动排除自己的朗读声）+ 朗读（edge-tts）+ 截屏/摄像头 + 听歌识曲（Shazam / 系统媒体会话 / librosa）。
-带一个 **MCP 服务**（`ear_mcp.py`）和一条命令（`ear.py` / `claude-ear`），任何认 MCP 或能跑命令的客户端都能「打个电话，一边通话一边干活」：对话连续、不丢话，新话进队列，主人说停才停。
+给 Claude 等 AI 装上的**耳朵、嘴和眼睛**：常驻听写（本地 SenseVoice）+ 声纹只认用户（3D-Speaker，自动排除自己的朗读声）+ 朗读（edge-tts）+ 截屏/摄像头 + 听歌识曲（Shazam / 系统媒体会话 / librosa）。
+带一个 **MCP 服务**（`ear_mcp.py`）和一条命令（`ear.py` / `claude-ear`），任何认 MCP 或能跑命令的客户端都能「打个电话，一边通话一边干活」：对话连续、不丢话，新话进队列，用户说停才停。
 
 ## 能做什么
 
-- **听写** `listen`：麦克风常开，VAD 切句，本地 SenseVoice 转写；`--owner-only` 时先用声纹筛：只认登记过的主人声纹，其他声音（包括自己的 TTS 回声、电视）直接跳过。
+- **听写** `listen`：麦克风常开，VAD 切句，本地 SenseVoice 转写；`--owner-only` 时先用声纹筛：只认登记过的用户声纹，其他声音（包括自己的 TTS 回声、电视）直接跳过。
 - **等话** `wait`：阻塞等下一句新话，打印 `NEW_SPEECH: 时间 | 文字` 并推进已读指针；连着说的几句会等 `--grace` 秒一起收。不丢话。
 - **朗读** `say`：edge-tts 中文女声，逐句朗读；`--bg` 后台朗读立刻返回；说完响一声提示音（`--no-cue` 可关）。
-- **提示音**：听到主人说话响「叮铃」（上行两音）；每次朗读说完响「铃咚」（下行两音）。
+- **提示音**：听到用户说话响「叮铃」（上行两音）；每次朗读说完响「铃咚」（下行两音）。
 - **眼睛** `look` 截全屏、`cam` 摄像头抓一帧。
 - **听音乐** `music`：录系统回环（默认）或麦克风几秒，给出 Shazam 认歌结果、系统正在播放（SMTC）、librosa 特征；`sniff` 只看媒体会话，`identify <文件>` 认一个音频文件。
 - **声纹** `enroll <名字> <wav...>`：1–3 段 16k 单声道 wav，存到 `data/voiceprints.json`（512 维 embedding）。
@@ -21,8 +21,8 @@
 ```powershell
 pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1   # 装 sherpa-onnx-node、下载 SenseVoice 与 3D-Speaker 模型到 vendor\
-python ear.py enroll 我 我的录音1.wav 我的录音2.wav            # 录入主人声纹（1–3 段 16k 单声道 wav）
-python ear.py on                                             # 打开常驻耳朵（只认主人声纹）
+python ear.py enroll 我 我的录音1.wav 我的录音2.wav            # 录入用户声纹（1–3 段 16k 单声道 wav）
+python ear.py on                                             # 打开常驻耳朵（只认用户声纹）
 python ear.py say "你好，我在听"                               # 试一下朗读
 python ear.py status                                         # 看状态
 ```
@@ -64,10 +64,11 @@ python ear.py status                                         # 看状态
 `ear_on` `ear_off` `ear_status` `ear_wait` `ear_say` `ear_heard` `ear_pending` `ear_ack` `ear_look` `ear_cam` `ear_music` `ear_sniff` `ear_transcribe` `ear_clear`。
 
 - **Claude Code**：`claude mcp add claude-ear -- python <安装路径>/ear_mcp.py`
-- **Claude Desktop**（`claude_desktop_config.json`）：
+- **Claude Desktop**（官方版）：打开 Settings → Developer → Local MCP servers → **Edit config**，在 `claude_desktop_config.json` 里加上（已有别的字段就保留，只加 `mcpServers` 这一项），然后重启 Claude Desktop；Plugins 里会出现 claude-ear 和它的 14 个工具：
   ```json
   { "mcpServers": { "claude-ear": { "command": "python", "args": ["C:/path/to/claude-ear/ear_mcp.py"] } } }
   ```
+  ![claude-ear 在 Claude Desktop 的插件页](docs/claude-desktop-plugin.png)
 - **Codex**（`~/.codex/config.toml`）：
   ```toml
   [mcp_servers.claude-ear]
