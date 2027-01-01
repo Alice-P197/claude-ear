@@ -4,7 +4,23 @@ $root = Split-Path -Parent $PSScriptRoot
 $vendor = Join-Path $root "vendor"
 $models = Join-Path $vendor "models"
 $nm = Join-Path $vendor "node_modules"
+$sv = Join-Path $models "sensevoice\sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
+$sp = Join-Path $models "speaker\3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
 New-Item -ItemType Directory -Force -Path $nm, (Join-Path $models "sensevoice"), (Join-Path $models "speaker") | Out-Null
+
+# 0) Bundled vendor package from GitHub Releases (models + sherpa runtime, Windows x64, already includes everything below)
+if (-not ((Test-Path (Join-Path $nm "sherpa-onnx-node")) -and (Test-Path (Join-Path $sv "model.int8.onnx")) -and (Test-Path $sp))) {
+  $rel = "https://github.com/Alice-P197/claude-ear/releases/latest/download/claude-ear-vendor-win64.zip"
+  $zip = Join-Path $root "claude-ear-vendor-win64.zip"
+  try {
+    Write-Host "Downloading vendor package (models + runtime) ..."
+    Invoke-WebRequest -Uri $rel -OutFile $zip
+    Expand-Archive -Path $zip -DestinationPath $root -Force
+    Remove-Item $zip
+  } catch {
+    Write-Host "Vendor package download failed, falling back to npm + model downloads: $($_.Exception.Message)"
+  }
+}
 
 # 1) sherpa-onnx-node (Node runtime for SenseVoice + 3D-Speaker)
 Push-Location $vendor
@@ -15,7 +31,6 @@ if (-not (Test-Path (Join-Path $nm "sherpa-onnx-node"))) {
 Pop-Location
 
 # 2) SenseVoice int8 model (about 230 MB)
-$sv = Join-Path $models "sensevoice\sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
 if (-not (Test-Path (Join-Path $sv "model.int8.onnx"))) {
   $url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2"
   $tar = Join-Path $models "sensevoice.tar.bz2"
@@ -25,8 +40,7 @@ if (-not (Test-Path (Join-Path $sv "model.int8.onnx"))) {
   Remove-Item $tar
 }
 
-# 3) 3D-Speaker speaker embedding model (for owner voiceprint)
-$sp = Join-Path $models "speaker\3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
+# 3) 3D-Speaker speaker embedding model (for the user's voiceprint)
 if (-not (Test-Path $sp)) {
   $url2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
   Write-Host "Downloading 3D-Speaker model ..."

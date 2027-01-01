@@ -20,16 +20,14 @@
 
 ```powershell
 pip install -r requirements.txt
-powershell -ExecutionPolicy Bypass -File scripts\setup.ps1   # 装 sherpa-onnx-node、下载 SenseVoice 与 3D-Speaker 模型到 vendor\
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1   # 取 vendor 包（模型 + sherpa 运行时）到 vendor\
 python ear.py enroll 我 我的录音1.wav 我的录音2.wav            # 录入用户声纹（1–3 段 16k 单声道 wav）
 python ear.py on                                             # 打开常驻耳朵（只认用户声纹）
 python ear.py say "你好，我在听"                               # 试一下朗读
 python ear.py status                                         # 看状态
 ```
 
-`setup.ps1` 做的事：在 `vendor\` 里 `npm install sherpa-onnx-node`；下载并解压
-`sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17` 与
-`3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx`（来自 k2-fsa/sherpa-onnx 的 GitHub Releases）。
+`setup.ps1` 做的事：先从本仓库的 GitHub Release 下载 `claude-ear-vendor-win64.zip`（约 200 MB，含 SenseVoice int8 模型、3D-Speaker 声纹模型和 `sherpa-onnx-node` 运行时），解压到 `vendor\`。Release 取不到时自动回退：在 `vendor\` 里 `npm install sherpa-onnx-node`，再从 k2-fsa/sherpa-onnx 的 GitHub Releases 下载解压 `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17` 与 `3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx`。模型已经就位时重复运行是空操作。
 
 ## 一通电话怎么开（任何 Claude 会话照做）
 
