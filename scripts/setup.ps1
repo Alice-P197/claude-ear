@@ -42,7 +42,7 @@ if (-not (Test-Path (Join-Path $sv "model.int8.onnx"))) {
 
 # 3) 3D-Speaker speaker embedding model (for the user's voiceprint)
 if (-not (Test-Path $sp)) {
-  $url2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
+  $url2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
   Write-Host "Downloading 3D-Speaker model ..."
   Invoke-WebRequest -Uri $url2 -OutFile $sp
 }
