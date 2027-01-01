@@ -1,0 +1,36 @@
+# claude-ear setup: vendor runtime + models (run from repo root)
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$vendor = Join-Path $root "vendor"
+$models = Join-Path $vendor "models"
+$nm = Join-Path $vendor "node_modules"
+New-Item -ItemType Directory -Force -Path $nm, (Join-Path $models "sensevoice"), (Join-Path $models "speaker") | Out-Null
+
+# 1) sherpa-onnx-node (Node runtime for SenseVoice + 3D-Speaker)
+Push-Location $vendor
+if (-not (Test-Path (Join-Path $nm "sherpa-onnx-node"))) {
+  npm init -y | Out-Null
+  npm install sherpa-onnx-node
+}
+Pop-Location
+
+# 2) SenseVoice int8 model (about 230 MB)
+$sv = Join-Path $models "sensevoice\sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
+if (-not (Test-Path (Join-Path $sv "model.int8.onnx"))) {
+  $url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2"
+  $tar = Join-Path $models "sensevoice.tar.bz2"
+  Write-Host "Downloading SenseVoice model ..."
+  Invoke-WebRequest -Uri $url -OutFile $tar
+  tar -xjf $tar -C (Join-Path $models "sensevoice")
+  Remove-Item $tar
+}
+
+# 3) 3D-Speaker speaker embedding model (for owner voiceprint)
+$sp = Join-Path $models "speaker\3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
+if (-not (Test-Path $sp)) {
+  $url2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
+  Write-Host "Downloading 3D-Speaker model ..."
+  Invoke-WebRequest -Uri $url2 -OutFile $sp
+}
+
+Write-Host "OK. Next: pip install -r requirements.txt ; python ear.py enroll <name> <wav...> ; python ear.py on"

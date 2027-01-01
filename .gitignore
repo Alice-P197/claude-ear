@@ -1,0 +1,9 @@
+runtime/
+vendor/
+data/voiceprints.json
+__pycache__/
+*.pyc
+*.wav
+*.mp3
+*.log
+.env

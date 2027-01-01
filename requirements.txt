@@ -1,0 +1,13 @@
+numpy
+scipy
+sounddevice
+soundfile
+soundcard
+librosa
+edge-tts
+shazamio
+pillow
+opencv-python
+# Windows only (media session info for sniff/music):
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Media.Control; sys_platform == "win32"
